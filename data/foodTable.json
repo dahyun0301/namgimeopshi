@@ -17,10 +17,10 @@
   },
   {
     "id": "chicken",
-    "nameKo": "닭고기 (생)",
-    "foodkeeperName": "Chicken parts, legs or thighs",
+    "nameKo": "닭고기 (통닭 기준)",
+    "foodkeeperName": "Chicken, whole",
     "fridgeDays": 1,
-    "freezerDays": 270,
+    "freezerDays": 360,
     "checkedAt": "2026-12-11"
   },
   {
