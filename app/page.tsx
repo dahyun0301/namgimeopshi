@@ -1,68 +1,96 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
 
-export default function Home() {
+import { useState, useEffect, useCallback } from 'react';
+import { getIngredients, saveIngredients } from '@/lib/storage';
+import FridgeTab from '@/components/FridgeTab';
+import RegisterTab from '@/components/RegisterTab';
+import RecipeTab from '@/components/RecipeTab';
+import foodTable from '@/data/foodTable.json';
+import type { Ingredient } from '@/types';
+
+type TabId = 'fridge' | 'register' | 'recipe';
+
+function todayISO(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${dd}`;
+}
+
+export default function Page() {
+  const [tab, setTab] = useState<TabId>('fridge');
+  const [ingredients, setIngredients] = useState<Ingredient[]>([]);
+  const [storageError, setStorageError] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const today = todayISO();
+
+  useEffect(() => {
+    setIngredients(getIngredients());
+    setMounted(true);
+  }, []);
+
+  const updateIngredients = useCallback((next: Ingredient[]) => {
+    setIngredients(next);
+    if (!saveIngredients(next)) setStorageError(true);
+  }, []);
+
+  if (!mounted) return null;
+
+  const TAB_LABELS: Record<TabId, string> = {
+    fridge: '냉장고',
+    register: '재료 등록',
+    recipe: '레시피',
+  };
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="app">
+      {storageError && (
+        <div className="error-banner">
+          저장소 오류: 데이터가 저장되지 않을 수 있습니다. 브라우저 설정을 확인하세요.
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      )}
+
+      <nav className="tab-bar">
+        {(['fridge', 'register', 'recipe'] as const).map(t => (
+          <button
+            key={t}
+            className={`tab-btn${tab === t ? ' active' : ''}`}
+            onClick={() => setTab(t)}
           >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+            {TAB_LABELS[t]}
+          </button>
+        ))}
+      </nav>
+
+      <main className="tab-content">
+        {tab === 'fridge' && (
+          <FridgeTab
+            ingredients={ingredients}
+            foodTable={foodTable}
+            today={today}
+            onUpdate={updateIngredients}
+            onGoRegister={() => setTab('register')}
+          />
+        )}
+        {tab === 'register' && (
+          <RegisterTab
+            foodTable={foodTable}
+            today={today}
+            onSaved={ing => {
+              updateIngredients([...ingredients, ing]);
+              setTab('fridge');
+            }}
+          />
+        )}
+        {tab === 'recipe' && (
+          <RecipeTab
+            ingredients={ingredients}
+            foodTable={foodTable}
+            today={today}
+            onUpdate={updateIngredients}
+          />
+        )}
       </main>
     </div>
   );
