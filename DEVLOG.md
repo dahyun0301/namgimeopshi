@@ -20,7 +20,22 @@
 - **대파 제외**: FoodKeeper에 `scallion` / `green onion` 항목 없음 (Leeks만 존재)
   - 지시문 "FoodKeeper에 없는 후보는 넣지 않는다" 준수
   - 대파 → 미포함, 7개 품목으로 확정 (범위 6~8 내)
+  - 설계 변경: 대파는 FoodKeeper에 없어 기준표에서 제외, 직접 입력 시 날짜 정보 없음으로 처리
 
 - **저장 기간 필드**: `Refrigerate_Min/Max`가 아닌 `DOP_Refrigerate_Min/Max` 사용
   - FoodKeeper에서 Date Of Purchase 기준 필드가 실제 데이터를 보유
   - 기간 범위 → 짧은 쪽 선택, Weeks×7 / Months×30 환산
+  - 전 품목 `DOP_Refrigerate_*` / `DOP_Freeze_*` 사용 (구매 후 기준)
+  - 개봉 후(`Refrigerate_After_Opening_*`) 값 사용 항목 없음 → `basis` 필드 추가 불필요
+
+- **닭고기 항목 변경**: `Chicken, whole` (ID 113) → `Chicken parts, legs or thighs` (ID 118)
+  - 이유: 부위별 항목이 존재하고 한국 가정식에 더 적합
+  - freezerDays 변경: 360일(12개월) → 270일(9개월)
+
+- **달걀 냉동 null 처리**: FoodKeeper `Freeze_Metric = "Not Recommended"`
+  - freezerDays = null → UI에서 [냉동으로 옮기기] 버튼 숨김 처리 예정
+
+- **샘플 데이터 변경** (단계 2 구현 예정):
+  - ④ 대파 → 양배추(표시기한 없음, 시작일 있음 → 참고날짜)
+  - ⑤ 신규: 달걀(표시기한 없음, 시작일 있음 → 참고날짜)
+  - ⑥ 만든 날 모르는 반찬(직접 입력, 시작일 모름 → 날짜 정보 없음)

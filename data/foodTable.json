@@ -9,7 +9,7 @@
   },
   {
     "id": "ground-beef",
-    "nameKo": "다진 소고기 (다진 고기)",
+    "nameKo": "다진 소고기",
     "foodkeeperName": "Beef, ground",
     "fridgeDays": 1,
     "freezerDays": 90,
@@ -18,9 +18,9 @@
   {
     "id": "chicken",
     "nameKo": "닭고기 (생)",
-    "foodkeeperName": "Chicken, whole",
+    "foodkeeperName": "Chicken parts, legs or thighs",
     "fridgeDays": 1,
-    "freezerDays": 360,
+    "freezerDays": 270,
     "checkedAt": "2026-12-11"
   },
   {
