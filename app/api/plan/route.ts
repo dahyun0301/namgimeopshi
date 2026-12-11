@@ -122,14 +122,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ plan: plan1, attempt: 1 });
     }
 
-    // Validation failed — log for debugging
+    // Validation failed — log and capture for response
     console.warn('[/api/plan] attempt 1 validation failed:', v1.errors);
+    const retryErrors = v1.errors;
 
     // Attempt 2 — retry with error details injected into prompt
-    const plan2 = await callAI(buildPrompt(ingredients, mealCount, v1.errors.join('\n')));
+    const plan2 = await callAI(buildPrompt(ingredients, mealCount, retryErrors.join('\n')));
     const v2 = validatePlan(plan2, ingredients, mealCount);
     if (v2.valid) {
-      return NextResponse.json({ plan: plan2, attempt: 2 });
+      return NextResponse.json({ plan: plan2, attempt: 2, retryErrors });
     }
 
     return NextResponse.json(
