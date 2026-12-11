@@ -26,6 +26,7 @@ export default function RecipeTab({ ingredients, foodTable, today, onUpdate }: P
   const [plan, setPlan] = useState<LocalPlan | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [attemptNum, setAttemptNum] = useState(0);
+  const [wasAdjusted, setWasAdjusted] = useState(false);
 
   // Compute DateInfo for all ingredients
   const withInfo = useMemo(
@@ -89,8 +90,10 @@ export default function RecipeTab({ ingredients, foodTable, today, onUpdate }: P
       const data = await res.json() as {
         plan?: { meals: Omit<Meal, 'done'>[] };
         attempt?: number;
+        adjusted?: boolean;
         error?: string;
         details?: string[];
+        retryErrors?: string[];
       };
 
       if (!res.ok) {
@@ -108,6 +111,7 @@ export default function RecipeTab({ ingredients, foodTable, today, onUpdate }: P
       if (!data.plan) { setErrorMsg('응답 형식 오류'); setStatus('error'); return; }
 
       setAttemptNum(data.attempt ?? 1);
+      setWasAdjusted(data.adjusted ?? false);
       const newPlan: LocalPlan = {
         id: crypto.randomUUID(),
         meals: data.plan.meals.map(m => ({ ...m, done: false })),
@@ -264,9 +268,14 @@ export default function RecipeTab({ ingredients, foodTable, today, onUpdate }: P
       {/* ── 레시피 플랜 ── */}
       {status === 'success' && plan && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {attemptNum === 2 && (
+          {attemptNum === 2 && !wasAdjusted && (
             <p className="form-info" style={{ color: 'var(--warn)' }}>
               첫 번째 계획에 오류가 있어 재요청 후 생성되었습니다.
+            </p>
+          )}
+          {wasAdjusted && (
+            <p className="form-info" style={{ color: 'var(--warn)' }}>
+              사용량을 남은 양에 맞게 조정했습니다.
             </p>
           )}
 

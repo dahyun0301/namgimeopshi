@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validatePlan } from './validatePlan';
+import { validatePlan, adjustPcts, isPctOverflowOnly } from './validatePlan';
 import type { ApiPlan, SelectedIngredient } from './validatePlan';
 
 const SELECTED: SelectedIngredient[] = [
@@ -62,5 +62,83 @@ describe('validatePlan: 통과', () => {
     const result = validatePlan(makePlan(), SELECTED, 2);
     expect(result.valid).toBe(true);
     expect(result.errors).toHaveLength(0);
+  });
+});
+
+// ── adjustPcts 단위 테스트 ─────────────────────────────
+
+describe('adjustPcts', () => {
+  it('초과 없으면 원본 그대로 반환', () => {
+    const plan = makePlan(); // ing-2 30% ≤ 50%, ing-1 60% ≤ 100%
+    const adjusted = adjustPcts(plan, SELECTED);
+    expect(adjusted.meals[0].uses[0].pct).toBe(30);
+    expect(adjusted.meals[1].uses[0].pct).toBe(60);
+  });
+
+  it('1재료 2끼니 각 100% → 합이 보유량 이하로 조정', () => {
+    const sel: SelectedIngredient[] = [
+      { id: 'ing-1', name: '양배추', remainingPct: 100, daysLeft: 7 },
+    ];
+    const plan: ApiPlan = {
+      meals: [
+        { day: 1, title: '끼니1', steps: [], uses: [{ ingredientId: 'ing-1', pct: 100 }] },
+        { day: 2, title: '끼니2', steps: [], uses: [{ ingredientId: 'ing-1', pct: 100 }] },
+      ],
+    };
+    const result = adjustPcts(plan, sel);
+    const total = result.meals.reduce(
+      (s, m) => s + (m.uses.find(u => u.ingredientId === 'ing-1')?.pct ?? 0), 0,
+    );
+    expect(total).toBeLessThanOrEqual(100);
+    expect(result.meals.every(m => m.uses.every(u => u.pct >= 1))).toBe(true);
+  });
+
+  it('복수 재료 초과 → 각각 독립적으로 조정', () => {
+    const sel: SelectedIngredient[] = [
+      { id: 'a', name: '양배추', remainingPct: 60, daysLeft: 7 },
+      { id: 'b', name: '두부',   remainingPct: 80, daysLeft: 4 },
+    ];
+    const plan: ApiPlan = {
+      meals: [
+        { day: 1, title: '끼니1', steps: [], uses: [{ ingredientId: 'a', pct: 100 }, { ingredientId: 'b', pct: 100 }] },
+        { day: 2, title: '끼니2', steps: [], uses: [{ ingredientId: 'a', pct: 100 }, { ingredientId: 'b', pct: 100 }] },
+      ],
+    };
+    const result = adjustPcts(plan, sel);
+    const totalA = result.meals.reduce((s, m) => s + (m.uses.find(u => u.ingredientId === 'a')?.pct ?? 0), 0);
+    const totalB = result.meals.reduce((s, m) => s + (m.uses.find(u => u.ingredientId === 'b')?.pct ?? 0), 0);
+    expect(totalA).toBeLessThanOrEqual(60);
+    expect(totalB).toBeLessThanOrEqual(80);
+    expect(result.meals.every(m => m.uses.every(u => u.pct >= 1))).toBe(true);
+  });
+
+  it('조정 후 validatePlan 통과 (pct 초과만 있던 경우)', () => {
+    const sel: SelectedIngredient[] = [
+      { id: 'ing-1', name: '돼지고기', remainingPct: 100, daysLeft: 5 },
+      { id: 'ing-2', name: '두부',     remainingPct: 50,  daysLeft: 2 },
+    ];
+    const plan: ApiPlan = {
+      meals: [
+        { day: 1, title: '끼니1', steps: [], uses: [{ ingredientId: 'ing-2', pct: 50 }] },
+        { day: 2, title: '끼니2', steps: [], uses: [{ ingredientId: 'ing-2', pct: 50 }] }, // total 100 > 50
+      ],
+    };
+    const adjusted = adjustPcts(plan, sel);
+    const v = validatePlan(adjusted, sel, 2);
+    expect(v.valid).toBe(true);
+  });
+});
+
+describe('isPctOverflowOnly', () => {
+  it('pct 초과 메시지만 있으면 true', () => {
+    expect(isPctOverflowOnly(['두부: 사용량 합계 200% > 보유량 100%'])).toBe(true);
+  });
+
+  it('다른 오류 섞이면 false', () => {
+    expect(isPctOverflowOnly(['두부: 사용량 합계 200% > 보유량 100%', '끼니 수 불일치: 요청 3개, 응답 2개'])).toBe(false);
+  });
+
+  it('빈 배열이면 false', () => {
+    expect(isPctOverflowOnly([])).toBe(false);
   });
 });
