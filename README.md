@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 남김없이
 
-## Getting Started
+1인 가구를 위한 냉장고 재료 관리 + AI 레시피 플래너.  
+유통기한이 임박한 재료를 먼저 써서 음식물 쓰레기를 줄이는 것을 목표로 합니다.
 
-First, run the development server:
+**배포 주소**: https://namgimeopshi.vercel.app
+
+---
+
+## 환경
+
+| 항목 | 버전 |
+|---|---|
+| Node.js | 20 이상 (개발 환경: v24) |
+| Next.js | 16 (App Router) |
+| OpenAI SDK | 7 |
+
+---
+
+## 로컬 실행
+
+### 1. 패키지 설치
+
+```bash
+npm install
+```
+
+### 2. 환경 변수 설정
+
+프로젝트 루트에 `.env.local` 파일을 만들고 OpenAI API 키를 입력합니다.
+
+```
+OPENAI_API_KEY=sk-...
+```
+
+> API 키는 [OpenAI Platform](https://platform.openai.com/api-keys)에서 발급받을 수 있습니다.  
+> 키는 서버(`/api/plan`)에서만 사용하며 클라이언트에 노출되지 않습니다.
+
+### 3. 개발 서버 실행
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+브라우저에서 http://localhost:3000 을 엽니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 4. 테스트 실행
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test
+```
 
-## Learn More
+순수 함수(`lib/dates.ts`, `lib/validatePlan.ts`) 단위 테스트 18개를 실행합니다.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 동작 확인 순서
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. **샘플 불러오기** — 냉장고 탭을 열면 돼지고기·두부·양배추·달걀·반찬 6개 샘플이 자동으로 표시됩니다.
+2. **냉동으로 옮기기** — 돼지고기 카드의 [냉동으로 옮기기] 버튼을 눌러 보관 위치를 변경합니다.
+3. **3끼 요청** — 레시피 탭에서 재료를 선택하고 끼니 수를 3으로 설정한 뒤 [레시피 만들기]를 누릅니다. AI가 유통기한 순서에 맞는 3끼 계획을 반환합니다.
+4. **요리 완료** — 각 끼니 카드의 [요리 완료] 버튼을 누르면 사용한 재료 비율이 차감되고, 0%가 된 재료는 냉장고 목록에서 삭제됩니다.
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## AI 사용 방식
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **모델**: `gpt-4o-mini` (환경 변수 `OPENAI_MODEL`로 변경 가능)
+- **호출 위치**: 서버 사이드 `/api/plan` 라우트 전용 — API 키가 클라이언트에 노출되지 않습니다.
+- **출력 형식**: OpenAI Structured Outputs (`json_schema` strict 모드)로 스키마를 강제합니다.
+- **검증 및 재시도**: 응답을 `validatePlan()`으로 검증하고 실패하면 오류 내용을 프롬프트에 주입해 1회 재시도합니다. 재시도 후에도 pct 초과만 남으면 비율을 자동 조정합니다.
+- **사용자 데이터**: 재료 목록과 레시피 계획은 `localStorage`에만 저장되며 외부로 전송되지 않습니다. AI에 전달되는 정보는 재료 이름·보유량·남은 일수뿐입니다.
+
+---
+
+## 데이터 출처
+
+보관 기간 기준표(`data/foodTable.json`)는 미국 농무부(USDA FSIS)의
+**FoodKeeper** 데이터를 사용합니다.
+
+- 출처: [USDA FSIS FoodKeeper](https://www.foodsafety.gov/keep-food-safe/foodkeeper-app)
+- 라이선스: **CC0 1.0 Public Domain** (저작권 없음, 자유롭게 활용 가능)
+- 사용 필드: `DOP_Refrigerate_Min/Max`, `DOP_Freeze_Min/Max` (구매일 기준 보관 기간)
+- 수록 품목: 돼지고기, 소고기(다진·스테이크), 닭고기, 달걀, 두부, 양배추 (7종)
