@@ -23,10 +23,11 @@ export default function Page() {
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [storageError, setStorageError] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const today = todayISO();
+  const [today, setToday] = useState('');
 
   useEffect(() => {
     setIngredients(getIngredients());
+    setToday(todayISO());
     setMounted(true);
   }, []);
 

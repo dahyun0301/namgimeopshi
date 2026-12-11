@@ -138,3 +138,20 @@
 - 조정(`adjusted=true`) 발동 없음 — 별도 테스트에서 조정 로직 2건 정상 동작 확인
 - 1회차 실패 이유 항상 응답에 포함(retryErrors) ✅
 - 재확인: ✅ pct 초과 → 비례 조정 로직 단위 테스트 포함 전 18개 통과
+
+---
+
+## 2026-12-11 (Vercel 빌드 오류 수정)
+
+### 발견
+- **이슈**: Vercel 빌드 실패 — `app/page.tsx`의 `todayISO()`가 `new Date()`를 렌더 최상단에서 호출
+  - 원인: `'use client'` 컴포넌트도 Next.js App Router의 Cache Components 단계에서 SSR 사전 렌더링됨
+  - 이 시점에 `const today = todayISO()`가 실행되어 빌드 오류 발생
+
+### 수정
+- `const today = todayISO()` → `useState('')`로 초기화
+- `useEffect` 내에서 `setToday(todayISO())` 호출 — 브라우저에서만 계산
+- 기존 `if (!mounted) return null` 가드가 있어 `today = ''`인 SSR 렌더는 UI에 노출되지 않음
+
+### 재확인
+- `npm run build` 로컬 성공 ✅ (`/` → Static, `/api/plan` → Dynamic)
