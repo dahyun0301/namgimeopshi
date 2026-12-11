@@ -28,9 +28,13 @@
   - 전 품목 `DOP_Refrigerate_*` / `DOP_Freeze_*` 사용 (구매 후 기준)
   - 개봉 후(`Refrigerate_After_Opening_*`) 값 사용 항목 없음 → `basis` 필드 추가 불필요
 
-- **닭고기 항목 변경**: `Chicken, whole` (ID 113) → `Chicken parts, legs or thighs` (ID 118)
-  - 이유: 부위별 항목이 존재하고 한국 가정식에 더 적합
-  - freezerDays 변경: 360일(12개월) → 270일(9개월)
+- **닭고기 항목**: 최종 `Chicken, whole` (ID 113), nameKo "닭고기 (통닭 기준)", freezerDays 360일
+
+- **보관 시작일 → 구매일로 명확히 함**
+  - 이유: 출처 값이 구매일 기준(FoodKeeper DOP_Refrigerate_*/DOP_Freeze_*)
+  - UI 등록 화면 레이블: "보관 시작일" → "구매일"
+  - 내부 필드명은 `startDate` 유지, 참고날짜 계산: `startDate(=구매일) + fridgeDays`
+  - "구매일 모름" 체크 시 startDate = null, 참고날짜 계산 불가 → `unknown` 처리
 
 - **달걀 냉동 null 처리**: FoodKeeper `Freeze_Metric = "Not Recommended"`
   - freezerDays = null → UI에서 [냉동으로 옮기기] 버튼 숨김 처리 예정
