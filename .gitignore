@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# raw data (CC0 source, not committed)
+data/foodkeeper.json
+data/foodkeeper_raw.json

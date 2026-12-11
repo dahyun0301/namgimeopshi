@@ -1,0 +1,58 @@
+[
+  {
+    "id": "pork-chop",
+    "nameKo": "돼지고기 (생, 구이/덩어리)",
+    "foodkeeperName": "Pork, loin chops, bone-in",
+    "fridgeDays": 3,
+    "freezerDays": 120,
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "ground-beef",
+    "nameKo": "다진 소고기 (다진 고기)",
+    "foodkeeperName": "Beef, ground",
+    "fridgeDays": 1,
+    "freezerDays": 90,
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "chicken",
+    "nameKo": "닭고기 (생)",
+    "foodkeeperName": "Chicken, whole",
+    "fridgeDays": 1,
+    "freezerDays": 360,
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "beef-steak",
+    "nameKo": "소고기 (생, 스테이크)",
+    "foodkeeperName": "Beef, steaks",
+    "fridgeDays": 3,
+    "freezerDays": 120,
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "eggs",
+    "nameKo": "달걀 (껍데기째)",
+    "foodkeeperName": "Eggs, in shell",
+    "fridgeDays": 21,
+    "freezerDays": null,
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "tofu",
+    "nameKo": "두부",
+    "foodkeeperName": "Tofu",
+    "fridgeDays": 7,
+    "freezerDays": 150,
+    "checkedAt": "2026-12-11"
+  },
+  {
+    "id": "cabbage",
+    "nameKo": "양배추",
+    "foodkeeperName": "Cabbage",
+    "fridgeDays": 7,
+    "freezerDays": 300,
+    "checkedAt": "2026-12-11"
+  }
+]
