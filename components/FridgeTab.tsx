@@ -60,9 +60,10 @@ function generateSampleData(today: string): Ingredient[] {
   ];
 }
 
-function metaText(info: { kind: string; displayText: string }): string {
-  // Take the first segment before ' · ' to get a concise date-kind label
-  return info.displayText.split(' · ')[0];
+function kindLabel(info: { kind: string }): string {
+  if (info.kind === 'label') return '포장 표시기한';
+  if (info.kind === 'reference') return '참고날짜';
+  return '날짜 정보 없음';
 }
 
 export default function FridgeTab({ ingredients, foodTable, today, onUpdate, onGoRegister }: Props) {
@@ -110,6 +111,7 @@ export default function FridgeTab({ ingredients, foodTable, today, onUpdate, onG
 
   function IngCard({ ing, info }: typeof rows[0]) {
     const dl = info.daysLeft;
+    const storageLabel = ing.storage === 'fridge' ? '냉장' : '냉동';
     return (
       <div className="ing-card">
         <div className="ing-top">
@@ -117,21 +119,22 @@ export default function FridgeTab({ ingredients, foodTable, today, onUpdate, onG
           <span className="dday">{formatDday(dl) || '—'}</span>
         </div>
 
-        <div className="ing-meta">
-          {metaText(info)} · {ing.remainingPct}%
+        <div className="ing-subtitle">
+          {storageLabel} · {ing.remainingPct}%
         </div>
 
         {info.unusedLabelText && (
           <div className="unused-label">{info.unusedLabelText}</div>
         )}
 
-        <div className="card-actions">
+        <div className="tag-row">
+          <span className="pill-tag">{kindLabel(info)}</span>
           {canFreeze(ing, dl) && (
-            <button className="btn-sm freeze" onClick={() => handleFreeze(ing.id)}>
+            <button className="pill-btn" onClick={() => handleFreeze(ing.id)}>
               냉동
             </button>
           )}
-          <button className="btn-sm del" onClick={() => handleDelete(ing.id)}>
+          <button className="del-btn" onClick={() => handleDelete(ing.id)}>
             삭제
           </button>
         </div>

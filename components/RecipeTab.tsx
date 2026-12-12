@@ -281,39 +281,35 @@ export default function RecipeTab({ ingredients, foodTable, today, onUpdate }: P
 
           {plan.meals.map((meal, idx) => {
             const afterSnap = remainingAfter[idx] ?? {};
+            const ingLine = meal.uses
+              .map(u => `${ingName(u.ingredientId)} → ${afterSnap[u.ingredientId] ?? 0}%`)
+              .join(' · ');
             return (
-              <div
-                key={meal.day}
-                className="ing-card"
-                style={{ opacity: meal.done ? 0.55 : 1 }}
-              >
-                <div className="meal-day-title">
-                  {meal.day}일차 · {meal.title}{meal.done && ' ✓'}
-                </div>
-
-                {meal.uses.length > 0 && (
-                  <div className="use-chips">
-                    {meal.uses.map(u => (
-                      <span key={u.ingredientId} className="use-chip">
-                        {ingName(u.ingredientId)} → {afterSnap[u.ingredientId] ?? 0}%
-                      </span>
-                    ))}
+              <div key={meal.day} className="meal-wrapper">
+                <div className="meal-section-title">{meal.day}일차</div>
+                <div className="ing-card" style={{ opacity: meal.done ? 0.55 : 1 }}>
+                  <div className="meal-day-title">
+                    {meal.title}{meal.done && ' ✓'}
                   </div>
-                )}
 
-                <ol className="meal-steps">
-                  {meal.steps.map((s, i) => <li key={i}>{s}</li>)}
-                </ol>
+                  {ingLine && (
+                    <p className="meal-ing-line">{ingLine}</p>
+                  )}
 
-                {!meal.done && (
-                  <button
-                    className="btn-sm"
-                    style={{ background: 'var(--primary-bg)', color: 'var(--primary)', borderColor: 'var(--primary-bg)' }}
-                    onClick={() => handleMealDone(idx)}
-                  >
-                    요리 완료
-                  </button>
-                )}
+                  <ol className="meal-steps">
+                    {meal.steps.map((s, i) => <li key={i}>{s}</li>)}
+                  </ol>
+
+                  {!meal.done && (
+                    <button
+                      className="pill-btn"
+                      style={{ background: 'var(--primary-bg)', color: 'var(--primary)' }}
+                      onClick={() => handleMealDone(idx)}
+                    >
+                      요리 완료
+                    </button>
+                  )}
+                </div>
               </div>
             );
           })}

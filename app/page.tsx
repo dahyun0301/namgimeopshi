@@ -52,18 +52,6 @@ export default function Page() {
         </div>
       )}
 
-      <nav className="tab-bar">
-        {(['fridge', 'register', 'recipe'] as const).map(t => (
-          <button
-            key={t}
-            className={`tab-btn${tab === t ? ' active' : ''}`}
-            onClick={() => setTab(t)}
-          >
-            {TAB_LABELS[t]}
-          </button>
-        ))}
-      </nav>
-
       <main className="tab-content">
         {tab === 'fridge' && (
           <FridgeTab
@@ -93,6 +81,18 @@ export default function Page() {
           />
         )}
       </main>
+
+      <nav className="tab-bar">
+        {(['fridge', 'register', 'recipe'] as const).map(t => (
+          <button
+            key={t}
+            className={`tab-btn${tab === t ? ' active' : ''}`}
+            onClick={() => setTab(t)}
+          >
+            {TAB_LABELS[t]}
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }
