@@ -287,31 +287,28 @@ export default function RecipeTab({ ingredients, foodTable, today, onUpdate }: P
                 className="ing-card"
                 style={{ opacity: meal.done ? 0.55 : 1 }}
               >
-                <div className="ing-top">
-                  <strong>
-                    {meal.day}끼니 — {meal.title}
-                    {meal.done && ' ✓'}
-                  </strong>
+                <div className="meal-day-title">
+                  {meal.day}일차 · {meal.title}{meal.done && ' ✓'}
                 </div>
 
-                <ol style={{ paddingLeft: 18, fontSize: 13, color: '#444', lineHeight: 1.7 }}>
-                  {meal.steps.map((s, i) => <li key={i}>{s}</li>)}
-                </ol>
-
                 {meal.uses.length > 0 && (
-                  <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 4 }}>
+                  <div className="use-chips">
                     {meal.uses.map(u => (
-                      <div key={u.ingredientId}>
-                        {ingName(u.ingredientId)}: -{u.pct}% → 이후 {afterSnap[u.ingredientId] ?? 0}% 남음
-                      </div>
+                      <span key={u.ingredientId} className="use-chip">
+                        {ingName(u.ingredientId)} → {afterSnap[u.ingredientId] ?? 0}%
+                      </span>
                     ))}
                   </div>
                 )}
 
+                <ol className="meal-steps">
+                  {meal.steps.map((s, i) => <li key={i}>{s}</li>)}
+                </ol>
+
                 {!meal.done && (
                   <button
                     className="btn-sm"
-                    style={{ marginTop: 4, alignSelf: 'flex-start', background: 'var(--primary-bg)', color: 'var(--primary)' }}
+                    style={{ background: 'var(--primary-bg)', color: 'var(--primary)', borderColor: 'var(--primary-bg)' }}
                     onClick={() => handleMealDone(idx)}
                   >
                     요리 완료

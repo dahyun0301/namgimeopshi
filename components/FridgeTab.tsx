@@ -60,11 +60,9 @@ function generateSampleData(today: string): Ingredient[] {
   ];
 }
 
-function ddayClass(daysLeft: number | null): string {
-  if (daysLeft === null) return 'unknown';
-  if (daysLeft < 0) return 'expired';
-  if (daysLeft <= 3) return 'urgent';
-  return 'ok';
+function metaText(info: { kind: string; displayText: string }): string {
+  // Take the first segment before ' · ' to get a concise date-kind label
+  return info.displayText.split(' · ')[0];
 }
 
 export default function FridgeTab({ ingredients, foodTable, today, onUpdate, onGoRegister }: Props) {
@@ -112,35 +110,25 @@ export default function FridgeTab({ ingredients, foodTable, today, onUpdate, onG
 
   function IngCard({ ing, info }: typeof rows[0]) {
     const dl = info.daysLeft;
-    const cls = ddayClass(dl);
-    const expired = dl !== null && dl < 0;
     return (
-      <div className={`ing-card${expired ? ' expired' : dl !== null && dl <= 3 ? ' urgent' : ''}`}>
+      <div className="ing-card">
         <div className="ing-top">
           <span className="ing-name">{ing.name}</span>
-          <span className={`dday ${cls}`}>{formatDday(dl) || '—'}</span>
+          <span className="dday">{formatDday(dl) || '—'}</span>
         </div>
 
-        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-          <span className="storage-pill">{ing.storage === 'fridge' ? '냉장' : '냉동'}</span>
-          <span className="date-line">{info.displayText}</span>
+        <div className="ing-meta">
+          {metaText(info)} · {ing.remainingPct}%
         </div>
 
         {info.unusedLabelText && (
           <div className="unused-label">{info.unusedLabelText}</div>
         )}
 
-        <div className="remaining-row">
-          <div className="remaining-bar">
-            <div className="remaining-bar-fill" style={{ width: `${ing.remainingPct}%` }} />
-          </div>
-          <span>{ing.remainingPct}%</span>
-        </div>
-
         <div className="card-actions">
           {canFreeze(ing, dl) && (
             <button className="btn-sm freeze" onClick={() => handleFreeze(ing.id)}>
-              냉동으로 옮기기
+              냉동
             </button>
           )}
           <button className="btn-sm del" onClick={() => handleDelete(ing.id)}>
@@ -175,15 +163,12 @@ export default function FridgeTab({ ingredients, foodTable, today, onUpdate, onG
       )}
 
       {unknown.length > 0 && (
-        <>
-          <div className="section-label warn">확인 필요</div>
+        <div className="needs-check-zone">
+          <div className="needs-check-label">확인 필요</div>
           {unknown.map(r => <IngCard key={r.ing.id} {...r} />)}
-        </>
+        </div>
       )}
 
-      {known.length > 0 && unknown.length > 0 && (
-        <div className="section-label">기한 순</div>
-      )}
       {known.map(r => <IngCard key={r.ing.id} {...r} />)}
 
       {hasItems && (
