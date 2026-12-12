@@ -186,6 +186,22 @@ input, select, textarea { font-family: inherit; font-size: inherit; }
   align-items: center;
 }
 .del-btn:hover { color: var(--muted); }
+.freeze-btn {
+  font-size: 12px;
+  padding: 5px 11px;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--primary);
+  border: 1.5px solid var(--primary);
+  line-height: 1.4;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+.freeze-btn:hover { background: var(--primary-bg); }
 
 /* ── '확인 필요' gray zone ── */
 .needs-check-zone {

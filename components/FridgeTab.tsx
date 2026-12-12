@@ -10,6 +10,7 @@ interface Props {
   today: string;
   onUpdate: (next: Ingredient[]) => void;
   onGoRegister: () => void;
+  onSampleLoaded: () => void;
 }
 
 function addDaysToISO(iso: string, n: number): string {
@@ -60,13 +61,11 @@ function generateSampleData(today: string): Ingredient[] {
   ];
 }
 
-function kindLabel(info: { kind: string }): string {
-  if (info.kind === 'label') return '포장 표시기한';
-  if (info.kind === 'reference') return '참고날짜';
-  return '날짜 정보 없음';
+function dateTagText(info: { displayText: string }): string {
+  return info.displayText.split(' · ')[0];
 }
 
-export default function FridgeTab({ ingredients, foodTable, today, onUpdate, onGoRegister }: Props) {
+export default function FridgeTab({ ingredients, foodTable, today, onUpdate, onGoRegister, onSampleLoaded }: Props) {
   const rows = useMemo(() =>
     ingredients.map(ing => ({
       ing,
@@ -96,16 +95,15 @@ export default function FridgeTab({ ingredients, foodTable, today, onUpdate, onG
 
   function handleLoadSample() {
     onUpdate(generateSampleData(today));
+    onSampleLoaded();
   }
 
   function canFreeze(ing: Ingredient, daysLeft: number | null): boolean {
     if (ing.storage !== 'fridge') return false;
     if (daysLeft !== null && daysLeft < 0) return false;
-    // Hide if food table says no freezer (e.g. eggs)
-    if (ing.itemId) {
-      const item = foodTable.find(f => f.id === ing.itemId);
-      if (item && item.freezerDays === null) return false;
-    }
+    if (!ing.itemId) return false;
+    const item = foodTable.find(f => f.id === ing.itemId);
+    if (!item || item.freezerDays === null) return false;
     return true;
   }
 
@@ -128,10 +126,10 @@ export default function FridgeTab({ ingredients, foodTable, today, onUpdate, onG
         )}
 
         <div className="tag-row">
-          <span className="pill-tag">{kindLabel(info)}</span>
+          <span className="pill-tag">{dateTagText(info)}</span>
           {canFreeze(ing, dl) && (
-            <button className="pill-btn" onClick={() => handleFreeze(ing.id)}>
-              냉동
+            <button className="freeze-btn" onClick={() => handleFreeze(ing.id)}>
+              냉동으로 옮기기
             </button>
           )}
           <button className="del-btn" onClick={() => handleDelete(ing.id)}>

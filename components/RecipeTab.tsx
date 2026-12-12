@@ -44,14 +44,21 @@ export default function RecipeTab({ ingredients, foodTable, today, onUpdate }: P
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ingredients.length]);
 
-  // Load saved plan on mount
+  // Load saved plan on mount — skip if undone meals reference deleted ingredients
   useEffect(() => {
     const plans = getPlans();
-    if (plans.length > 0) {
-      const last = plans[plans.length - 1];
-      setPlan({ id: last.id, meals: last.meals.map(m => ({ ...m, done: m.done ?? false })) });
+    if (plans.length === 0) return;
+    const last = plans[plans.length - 1];
+    const meals = last.meals.map(m => ({ ...m, done: m.done ?? false }));
+    const validIds = new Set(ingredients.map(i => i.id));
+    const hasStale = meals
+      .filter(m => !m.done)
+      .some(m => m.uses.some(u => !validIds.has(u.ingredientId)));
+    if (!hasStale) {
+      setPlan({ id: last.id, meals });
       setStatus('success');
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function toggleSelect(id: string) {

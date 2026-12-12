@@ -93,7 +93,8 @@ ${exLines}
 5. 모든 끼니 후 남는 재료 양의 합이 최소화되도록
 6. uses에는 선택 재료만, ingredientId는 위 목록의 값 그대로 사용
 7. 각 재료: 모든 끼니 pct 합 ≤ 위 예산, pct는 양의 정수
-8. steps는 끼니당 2~4단계, 간결하게${retryNote ? `\n\n[이전 계획에서 발견된 오류 — 반드시 수정]\n${retryNote}` : ''}`;
+8. steps는 끼니당 2~4단계, 간결하게
+9. 요리명과 조리 단계에 고른 재료와 기본 재료 외의 식재료 이름을 쓰지 마${retryNote ? `\n\n[이전 계획에서 발견된 오류 — 반드시 수정]\n${retryNote}` : ''}`;
 }
 
 export async function POST(req: NextRequest) {

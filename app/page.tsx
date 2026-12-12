@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { getIngredients, saveIngredients } from '@/lib/storage';
+import { getIngredients, saveIngredients, savePlans } from '@/lib/storage';
 import FridgeTab from '@/components/FridgeTab';
 import RegisterTab from '@/components/RegisterTab';
 import RecipeTab from '@/components/RecipeTab';
@@ -24,6 +24,7 @@ export default function Page() {
   const [storageError, setStorageError] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [today, setToday] = useState('');
+  const [planKey, setPlanKey] = useState(0);
 
   useEffect(() => {
     setIngredients(getIngredients());
@@ -60,6 +61,7 @@ export default function Page() {
             today={today}
             onUpdate={updateIngredients}
             onGoRegister={() => setTab('register')}
+            onSampleLoaded={() => { savePlans([]); setPlanKey(k => k + 1); }}
           />
         )}
         {tab === 'register' && (
@@ -74,6 +76,7 @@ export default function Page() {
         )}
         {tab === 'recipe' && (
           <RecipeTab
+            key={planKey}
             ingredients={ingredients}
             foodTable={foodTable}
             today={today}
